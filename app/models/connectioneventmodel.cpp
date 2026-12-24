@@ -95,6 +95,9 @@ QVariant ConnectionEventModel::data(const QModelIndex &index, int role) const
 
 QVariant ConnectionEventModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
+    if (role == Qt::TextAlignmentRole) {
+        return QVariant(Qt::AlignCenter);
+    }
     if (orientation != Qt::Horizontal || role != Qt::DisplayRole) {
         return QAbstractTableModel::headerData(section, orientation, role);
     }

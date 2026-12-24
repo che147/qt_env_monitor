@@ -109,9 +109,7 @@ QVariant DeviceTableModel::data(const QModelIndex &index, int role) const
     }
 
     if (role == Qt::TextAlignmentRole) {
-        if (index.column() == NameColumn) {
-            return QVariant(Qt::AlignVCenter | Qt::AlignLeft);
-        }
+        // 设备总览表所有列（房间节点、状态、数值等）统一居中显示
         return QVariant(Qt::AlignCenter);
     }
 
@@ -165,6 +163,9 @@ QVariant DeviceTableModel::data(const QModelIndex &index, int role) const
 
 QVariant DeviceTableModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
+    if (role == Qt::TextAlignmentRole) {
+        return QVariant(Qt::AlignCenter);
+    }
     if (orientation != Qt::Horizontal || role != Qt::DisplayRole) {
         return QAbstractTableModel::headerData(section, orientation, role);
     }
