@@ -2,6 +2,7 @@
 #include "core/database.h"
 #include "protocol.h"
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QDateTime>
 #include <QDateTimeEdit>
@@ -20,6 +21,7 @@
 #include <QSqlTableModel>
 #include <QTableView>
 #include <QTextStream>
+#include <QTimer>
 #include <QVBoxLayout>
 
 namespace {
@@ -77,6 +79,8 @@ HistoryPage::HistoryPage(QWidget *parent)
     m_queryButton->setDefault(true);
     m_resetButton = new QPushButton(QStringLiteral("重置"), filterGroup);
     m_exportButton = new QPushButton(QStringLiteral("导出 CSV"), filterGroup);
+    m_autoRefreshCheck = new QCheckBox(QStringLiteral("每 3 秒自动刷新"), filterGroup);
+    m_autoRefreshCheck->setChecked(true);
 
     filterLayout->addWidget(new QLabel(QStringLiteral("房间"), filterGroup));
     filterLayout->addWidget(m_roomCombo);
@@ -86,6 +90,7 @@ HistoryPage::HistoryPage(QWidget *parent)
     filterLayout->addWidget(new QLabel(QStringLiteral("结束时间"), filterGroup));
     filterLayout->addWidget(m_endEdit);
     filterLayout->addStretch();
+    filterLayout->addWidget(m_autoRefreshCheck);
     filterLayout->addWidget(m_queryButton);
     filterLayout->addWidget(m_resetButton);
     filterLayout->addWidget(m_exportButton);
@@ -133,8 +138,29 @@ HistoryPage::HistoryPage(QWidget *parent)
     connect(m_queryButton, &QPushButton::clicked, this, &HistoryPage::onQueryClicked);
     connect(m_resetButton, &QPushButton::clicked, this, &HistoryPage::onResetClicked);
     connect(m_exportButton, &QPushButton::clicked, this, &HistoryPage::onExportClicked);
+    connect(m_autoRefreshCheck, &QCheckBox::toggled, this, &HistoryPage::onAutoRefreshToggled);
+
+    // 页面可见时定期按当前筛选条件刷新，便于观察新入库的遥测记录
+    m_refreshTimer = new QTimer(this);
+    m_refreshTimer->setInterval(3000);
+    connect(m_refreshTimer, &QTimer::timeout, this, [this]() {
+        if (isVisible() && m_autoRefreshCheck->isChecked()) {
+            refresh();
+        }
+    });
+    m_refreshTimer->start();
 
     refresh();
+}
+
+void HistoryPage::onAutoRefreshToggled(bool checked)
+{
+    m_feedbackLabel->setText(checked ? QStringLiteral("自动刷新已开启（每 3 秒）")
+                                     : QStringLiteral("自动刷新已关闭，可手动点击“查询”"));
+    m_feedbackLabel->setStyleSheet(QStringLiteral("color:#6b7280;"));
+    if (checked && isVisible()) {
+        refresh();
+    }
 }
 
 void HistoryPage::setDefaultRange()

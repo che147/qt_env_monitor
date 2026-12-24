@@ -32,6 +32,7 @@ private:
     QString currentSensor() const;
     void loadFormFromCache();
     void applySensorRanges(const QString &sensor);
+    void updateSaveState();
     void setFeedback(const QString &text, const QString &color);
     bool validateInputs(QString *error) const;
 
@@ -48,6 +49,7 @@ private:
     QPushButton *m_saveButton = nullptr;
     bool m_admin = false;
     bool m_loading = false;
+    bool m_validationError = false;
 };
 
 #endif // THRESHOLDPAGE_H

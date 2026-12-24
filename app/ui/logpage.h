@@ -23,10 +23,12 @@ public:
     int totalCount() const;
     int visibleCount() const;
     LogModel *logModel() const;
+    bool exportToCsv(const QString &filePath, QString *error = nullptr) const;
 
 private slots:
     void onFilterChanged(int index);
     void onClearClicked();
+    void onExportClicked();
 
 private:
     void updateCount();
@@ -36,7 +38,9 @@ private:
     QTableView *m_table = nullptr;
     QComboBox *m_filterCombo = nullptr;
     QPushButton *m_clearButton = nullptr;
+    QPushButton *m_exportButton = nullptr;
     QLabel *m_countLabel = nullptr;
+    QLabel *m_feedbackLabel = nullptr;
 };
 
 #endif // LOGPAGE_H

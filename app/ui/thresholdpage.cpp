@@ -121,6 +121,8 @@ ThresholdPage::ThresholdPage(ThresholdService *service, QWidget *parent)
     connect(m_roomCombo, &QComboBox::currentIndexChanged, this, &ThresholdPage::onRoomChanged);
     connect(m_sensorCombo, &QComboBox::currentIndexChanged, this, &ThresholdPage::onSensorChanged);
     connect(m_saveButton, &QPushButton::clicked, this, &ThresholdPage::onSaveClicked);
+    connect(m_lowSpin, &QDoubleSpinBox::valueChanged, this, [this](double) { updateSaveState(); });
+    connect(m_highSpin, &QDoubleSpinBox::valueChanged, this, [this](double) { updateSaveState(); });
     connect(m_table->selectionModel(), &QItemSelectionModel::currentRowChanged, this,
             &ThresholdPage::onTableRowActivated);
     connect(m_service, &ThresholdService::thresholdsChanged, this, &ThresholdPage::reload);
@@ -133,11 +135,29 @@ void ThresholdPage::setAdmin(bool admin)
     m_admin = admin;
     m_lowSpin->setEnabled(admin);
     m_highSpin->setEnabled(admin);
-    m_saveButton->setEnabled(admin);
+    updateSaveState();
     if (!admin) {
         setFeedback(QStringLiteral("当前为访客模式，仅可查看阈值配置"), QStringLiteral("#6b7280"));
     } else if (m_feedbackLabel->text().startsWith(QStringLiteral("当前为访客"))) {
         m_feedbackLabel->clear();
+    }
+}
+
+void ThresholdPage::updateSaveState()
+{
+    QString error;
+    const bool valid = validateInputs(&error);
+    if (m_admin) {
+        m_saveButton->setEnabled(valid);
+    } else {
+        m_saveButton->setEnabled(false);
+    }
+    if (!valid) {
+        setFeedback(error, QStringLiteral("#dc2626"));
+        m_validationError = true;
+    } else if (m_validationError) {
+        m_feedbackLabel->clear();
+        m_validationError = false;
     }
 }
 
@@ -216,6 +236,7 @@ void ThresholdPage::loadFormFromCache()
         m_currentLabel->setText(QStringLiteral("当前配置：尚未配置阈值"));
     }
     m_loading = false;
+    updateSaveState();
 }
 
 void ThresholdPage::onRoomChanged()
