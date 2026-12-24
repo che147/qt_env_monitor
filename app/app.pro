@@ -6,6 +6,7 @@ TEMPLATE = app
 CONFIG += c++17
 
 INCLUDEPATH += $$PWD/.. $$PWD
+win32: LIBS += -ldwmapi
 
 SOURCES += \
     main.cpp \
