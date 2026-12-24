@@ -1,0 +1,39 @@
+# 统一忽略变量名
+# Build outputs
+build*/
+release/
+debug/
+debug-*/
+release-*/
+*.o
+*.obj
+*.exe
+*.dll
+*.a
+*.so
+Makefile
+Makefile.*
+moc_*.cpp
+moc_*.h
+moc_predefs.h
+ui_*.h
+qrc_*.cpp
+*.stash
+.qmake.stash
+
+# Qt Creator / IDE user files
+*.user
+*.user.*
+CMakeLists.txt.user*
+
+# Runtime data
+*.db
+*.db-shm
+*.db-wal
+*.csv
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
