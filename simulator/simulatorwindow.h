@@ -81,6 +81,8 @@ private:
     QCheckBox *m_jitterCheck = nullptr;
     QCheckBox *m_ackCheck = nullptr;
     QCheckBox *m_pauseCheck = nullptr;
+    QPushButton *m_overheatButton = nullptr;
+    QPushButton *m_restoreButton = nullptr;
     QPlainTextEdit *m_logView = nullptr;
 
     QVector<Room> m_rooms;

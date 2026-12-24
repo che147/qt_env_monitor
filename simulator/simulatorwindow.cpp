@@ -152,6 +152,13 @@ void SimulatorWindow::buildUi()
     paramLayout->addWidget(m_jitterCheck);
     paramLayout->addWidget(m_ackCheck);
     paramLayout->addWidget(m_pauseCheck);
+    paramLayout->addSpacing(6);
+    m_overheatButton = new QPushButton(QStringLiteral("客厅超温 33℃"), paramGroup);
+    m_overheatButton->setToolTip(QStringLiteral("一键把客厅温度基准调到 33℃（触发超温告警并自动开启风扇）"));
+    m_restoreButton = new QPushButton(QStringLiteral("客厅恢复 26℃"), paramGroup);
+    m_restoreButton->setToolTip(QStringLiteral("一键把客厅温度基准恢复到 26℃（触发自动关闭风扇）"));
+    paramLayout->addWidget(m_overheatButton);
+    paramLayout->addWidget(m_restoreButton);
     paramLayout->addStretch();
     rootLayout->addWidget(paramGroup);
 
@@ -229,6 +236,18 @@ void SimulatorWindow::buildUi()
     connect(m_connectButton, &QPushButton::clicked, this, &SimulatorWindow::onConnectClicked);
     connect(m_disconnectButton, &QPushButton::clicked, this, &SimulatorWindow::onDisconnectClicked);
     connect(m_intervalSpin, &QSpinBox::valueChanged, this, [this](int value) { m_timer->setInterval(value); });
+    connect(m_overheatButton, &QPushButton::clicked, this, [this]() {
+        if (Room *living = findRoom(QStringLiteral("living"))) {
+            living->temperature->setValue(33.0);
+            appendLog(QStringLiteral("快捷演示：客厅温度基准设为 33.0℃（高于上限 30℃，可触发超温告警与自动风扇）"));
+        }
+    });
+    connect(m_restoreButton, &QPushButton::clicked, this, [this]() {
+        if (Room *living = findRoom(QStringLiteral("living"))) {
+            living->temperature->setValue(26.0);
+            appendLog(QStringLiteral("快捷演示：客厅温度基准恢复为 26.0℃（回落后可触发自动关闭风扇）"));
+        }
+    });
     connect(m_pauseCheck, &QCheckBox::toggled, this, [this](bool checked) {
         appendLog(checked ? QStringLiteral("已暂停上报：停止发送遥测与心跳，用于模拟设备失联（约 6 秒后主程序判定离线）")
                           : QStringLiteral("已恢复上报"));
