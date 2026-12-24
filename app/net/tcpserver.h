@@ -51,7 +51,7 @@ signals:
     void telemetryReceived(const QString &deviceId, double temperature, double humidity, double light,
                            qint64 timestampMs);
     void deviceUpdated(const QString &deviceId);
-    void deviceOnlineChanged(const QString &deviceId, bool online);
+    void deviceOnlineChanged(const QString &deviceId, bool online, const QString &reason);
     void commandSent(qint64 seq, const QString &deviceId, const QString &command,
                      const QString &paramsJson, qint64 timestampMs);
     // status: ok / error / timeout / offline

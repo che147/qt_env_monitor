@@ -1,4 +1,6 @@
 #include "mainwindow.h"
+#include "ui/comparepage.h"
+#include "ui/connectionpage.h"
 #include "ui/historypage.h"
 #include "ui/logpage.h"
 #include "ui/monitorpage.h"
@@ -64,17 +66,28 @@ MainWindow::MainWindow(TcpServer *server, ThresholdService *thresholds, Database
     rootLayout->addWidget(header);
 
     m_monitorPage = new MonitorPage(thresholds, this);
+    m_comparePage = new ComparePage(this);
     m_historyPage = new HistoryPage(this);
     m_thresholdPage = new ThresholdPage(thresholds, this);
+    m_connectionPage = new ConnectionPage(this);
     m_logPage = new LogPage(this);
 
     m_tabs = new QTabWidget(central);
     m_tabs->setObjectName(QStringLiteral("mainTabs"));
     m_tabs->addTab(m_monitorPage, QStringLiteral("实时监控"));
+    m_tabs->addTab(m_comparePage, QStringLiteral("多房间对比"));
     m_tabs->addTab(m_historyPage, QStringLiteral("历史查询"));
     m_tabs->addTab(m_thresholdPage, QStringLiteral("阈值配置"));
+    m_tabs->addTab(m_connectionPage, QStringLiteral("连接状态"));
     m_tabs->addTab(m_logPage, QStringLiteral("通信日志"));
     rootLayout->addWidget(m_tabs, 1);
+
+    // 切到历史查询页时自动按当前时间范围刷新，避免必须手动点“查询”才能看到新入库数据
+    connect(m_tabs, &QTabWidget::currentChanged, this, [this](int index) {
+        if (m_tabs->widget(index) == m_historyPage) {
+            m_historyPage->refresh();
+        }
+    });
 
     setCentralWidget(central);
 
@@ -202,6 +215,7 @@ void MainWindow::onTelemetry(const QString &deviceId, double temperature, double
                              double light, qint64 timestampMs)
 {
     m_monitorPage->addSample(deviceId, timestampMs, temperature, humidity, light);
+    m_comparePage->addSample(deviceId, timestampMs, temperature, humidity, light);
     evaluateAlarms(deviceId, temperature, humidity, light);
     if (m_autoMode) {
         runAutoControl(deviceId, temperature, humidity, light);
@@ -337,10 +351,21 @@ void MainWindow::onDeviceUpdated(const QString &deviceId)
     refreshDevices();
 }
 
-void MainWindow::onDeviceOnlineChanged(const QString &deviceId, bool online)
+void MainWindow::onDeviceOnlineChanged(const QString &deviceId, bool online, const QString &reason)
 {
-    Q_UNUSED(deviceId)
-    Q_UNUSED(online)
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    QString eventType;
+    if (online) {
+        if (!m_everOnline.contains(deviceId)) {
+            eventType = QStringLiteral("上线");
+            m_everOnline.insert(deviceId);
+        } else {
+            eventType = QStringLiteral("恢复在线");
+        }
+    } else {
+        eventType = QStringLiteral("离线");
+    }
+    m_connectionPage->recordStatusChange(deviceId, online, eventType, reason, now);
     refreshDevices();
 }
 

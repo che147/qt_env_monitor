@@ -7,6 +7,8 @@
 #include <QMainWindow>
 #include <QSet>
 
+class ComparePage;
+class ConnectionPage;
 class DatabaseWorker;
 class HistoryPage;
 class QLabel;
@@ -35,7 +37,7 @@ private slots:
     void onTelemetry(const QString &deviceId, double temperature, double humidity, double light,
                      qint64 timestampMs);
     void onDeviceUpdated(const QString &deviceId);
-    void onDeviceOnlineChanged(const QString &deviceId, bool online);
+    void onDeviceOnlineChanged(const QString &deviceId, bool online, const QString &reason);
     void onServerLog(const QString &time, const QString &direction, const QString &device,
                      const QString &type, const QString &summary, const QString &raw);
     void onCommandFinished(qint64 seq, const QString &deviceId, const QString &command,
@@ -66,14 +68,17 @@ private:
 
     QTabWidget *m_tabs = nullptr;
     MonitorPage *m_monitorPage = nullptr;
+    ComparePage *m_comparePage = nullptr;
     HistoryPage *m_historyPage = nullptr;
     ThresholdPage *m_thresholdPage = nullptr;
+    ConnectionPage *m_connectionPage = nullptr;
     LogPage *m_logPage = nullptr;
     QLabel *m_statusLabel = nullptr;
 
     QHash<QString, int> m_alarmLevels; // key: deviceId|sensor，记录上一次告警级别用于日志迁移
     QSet<QString> m_autoFanOn;        // 由自动调节开启风扇的节点
     QSet<QString> m_autoLightOn;      // 由自动调节开启灯光的节点
+    QSet<QString> m_everOnline;       // 记录曾经上线过的节点，用于区分“上线”与“恢复在线”
 };
 
 #endif // MAINWINDOW_H

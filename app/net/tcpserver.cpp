@@ -266,12 +266,10 @@ void TcpServer::handleHello(ClientSession *session, const QJsonObject &object)
         return;
     }
 
-    // 同一设备重复连接时关闭旧会话
+    // 同一设备重复连接：先把会话映射切到新连接，再关闭旧连接，
+    // 避免旧连接断开时被误判为设备离线、产生“离线→恢复”的抖动事件
     ClientSession *oldSession = m_deviceSessions.value(deviceId, nullptr);
     if (oldSession && oldSession != session) {
-        if (oldSession->socket) {
-            oldSession->socket->disconnectFromHost();
-        }
         log(QStringLiteral("系统"), Protocol::deviceName(deviceId), QStringLiteral("重连"),
             QStringLiteral("设备发起新连接，旧连接已关闭"));
     }
@@ -286,8 +284,12 @@ void TcpServer::handleHello(ClientSession *session, const QJsonObject &object)
     state.fanOn = false;
     state.lightOn = false;
 
+    if (oldSession && oldSession != session && oldSession->socket) {
+        oldSession->socket->disconnectFromHost();
+    }
+
     emit deviceUpdated(deviceId);
-    emit deviceOnlineChanged(deviceId, true);
+    emit deviceOnlineChanged(deviceId, true, QStringLiteral("hello 注册上线"));
     log(QStringLiteral("上行"), state.name, QStringLiteral("上线"),
         QStringLiteral("%1（%2）注册上线，连接 %3:%4")
             .arg(state.name, deviceId)
@@ -335,7 +337,7 @@ void TcpServer::handleTelemetry(ClientSession *session, const QJsonObject &objec
 
     emit deviceUpdated(deviceId);
     if (wasOffline) {
-        emit deviceOnlineChanged(deviceId, true);
+        emit deviceOnlineChanged(deviceId, true, QStringLiteral("收到遥测，设备恢复在线"));
         log(QStringLiteral("上行"), state.name, QStringLiteral("恢复在线"),
             QStringLiteral("收到遥测数据，设备恢复在线"));
     }
@@ -361,7 +363,7 @@ void TcpServer::handleHeartbeat(ClientSession *session, const QJsonObject &objec
     state.online = true;
     state.lastSeenMs = now;
     if (wasOffline) {
-        emit deviceOnlineChanged(deviceId, true);
+        emit deviceOnlineChanged(deviceId, true, QStringLiteral("收到心跳，设备恢复在线"));
     }
     emit deviceUpdated(deviceId);
 
@@ -457,7 +459,7 @@ void TcpServer::markOffline(const QString &deviceId, const QString &reason)
     failPendingForDevice(deviceId, QStringLiteral("设备离线（%1）").arg(reason),
                          QStringLiteral("offline"));
     emit deviceUpdated(deviceId);
-    emit deviceOnlineChanged(deviceId, false);
+    emit deviceOnlineChanged(deviceId, false, reason);
     log(QStringLiteral("系统"), state.name, QStringLiteral("设备离线"), reason);
 }
 
