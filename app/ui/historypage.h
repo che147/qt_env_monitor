@@ -24,6 +24,7 @@ public:
     int displayedRowCount() const;
 
     void setDefaultRange();
+    void onEndTimeEdited();
 
 private slots:
     void onQueryClicked();
@@ -46,6 +47,7 @@ private:
     QLabel *m_feedbackLabel = nullptr;
     QTableView *m_table = nullptr;
     QSqlTableModel *m_model = nullptr;
+    bool m_followNow = true; // 默认跟随当前时间作为结束时间，开启自动刷新时可看到最新入库记录
 };
 
 #endif // HISTORYPAGE_H

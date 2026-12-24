@@ -15,6 +15,7 @@
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSignalBlocker>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlRecord>
@@ -73,6 +74,7 @@ HistoryPage::HistoryPage(QWidget *parent)
     m_endEdit->setCalendarPopup(true);
     m_endEdit->setDisplayFormat(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
     setDefaultRange();
+    connect(m_endEdit, &QDateTimeEdit::dateTimeChanged, this, &HistoryPage::onEndTimeEdited);
 
     m_queryButton = new QPushButton(QStringLiteral("查询"), filterGroup);
     m_queryButton->setObjectName(QStringLiteral("primaryButton"));
@@ -118,11 +120,13 @@ HistoryPage::HistoryPage(QWidget *parent)
     m_table->verticalHeader()->setVisible(false);
     m_table->verticalHeader()->setDefaultSectionSize(30);
     m_table->setColumnHidden(0, true);
-    m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-    m_table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
-    m_table->horizontalHeader()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
-    m_table->horizontalHeader()->setSectionResizeMode(4, QHeaderView::ResizeToContents);
-    m_table->horizontalHeader()->setSectionResizeMode(5, QHeaderView::ResizeToContents);
+    m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
+    m_table->horizontalHeader()->setStretchLastSection(true);
+    m_table->setColumnWidth(1, 190);
+    m_table->setColumnWidth(2, 120);
+    m_table->setColumnWidth(3, 110);
+    m_table->setColumnWidth(4, 110);
+    m_table->setColumnWidth(5, 110);
     m_table->horizontalHeader()->setHighlightSections(false);
     rootLayout->addWidget(m_table, 1);
 
@@ -166,8 +170,19 @@ void HistoryPage::onAutoRefreshToggled(bool checked)
 void HistoryPage::setDefaultRange()
 {
     const QDateTime now = QDateTime::currentDateTime();
-    m_startEdit->setDateTime(now.addSecs(-24 * 3600));
-    m_endEdit->setDateTime(now.addSecs(60));
+    {
+        const QSignalBlocker startBlocker(m_startEdit);
+        const QSignalBlocker endBlocker(m_endEdit);
+        m_startEdit->setDateTime(now.addSecs(-24 * 3600));
+        m_endEdit->setDateTime(now.addSecs(60));
+    }
+    m_followNow = true;
+}
+
+void HistoryPage::onEndTimeEdited()
+{
+    // 用户手动修改结束时间后不再自动跟随当前时间
+    m_followNow = false;
 }
 
 QString HistoryPage::buildFilterSql() const
@@ -189,6 +204,10 @@ void HistoryPage::refresh()
 {
     if (!m_model) {
         return;
+    }
+    if (m_followNow) {
+        const QSignalBlocker blocker(m_endEdit);
+        m_endEdit->setDateTime(QDateTime::currentDateTime().addSecs(60));
     }
     m_model->setFilter(buildFilterSql());
     const bool ok = m_model->select();
