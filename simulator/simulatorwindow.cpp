@@ -41,6 +41,11 @@ SimulatorWindow::SimulatorWindow(QWidget *parent)
     setConnectedUi(false);
 }
 
+void SimulatorWindow::startAutoConnect()
+{
+    onConnectClicked();
+}
+
 QWidget *SimulatorWindow::buildRoomGroup(Room &room)
 {
     auto *group = new QGroupBox(QStringLiteral("%1节点（%2）").arg(room.name, room.id), this);

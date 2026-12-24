@@ -1,8 +1,10 @@
 #include "simulatorwindow.h"
 
 #include <QApplication>
+#include <QCoreApplication>
 #include <QPalette>
 #include <QStyleFactory>
+#include <QTimer>
 
 #ifdef Q_OS_WIN
 #include <windows.h>
@@ -87,5 +89,8 @@ int main(int argc, char *argv[])
 #ifdef Q_OS_WIN
     forceLightTitleBar(&window);
 #endif
+    if (QCoreApplication::arguments().contains(QStringLiteral("--autoconnect"))) {
+        QTimer::singleShot(500, &window, [&window]() { window.startAutoConnect(); });
+    }
     return app.exec();
 }

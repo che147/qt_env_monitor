@@ -25,6 +25,9 @@ class SimulatorWindow : public QWidget
 public:
     explicit SimulatorWindow(QWidget *parent = nullptr);
 
+    // 供 --autoconnect 参数或自动化演示调用：连接默认地址 127.0.0.1:9527
+    void startAutoConnect();
+
 private slots:
     void onConnectClicked();
     void onDisconnectClicked();
