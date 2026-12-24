@@ -1,0 +1,87 @@
+#ifndef SIMULATORWINDOW_H
+#define SIMULATORWINDOW_H
+
+#include <QByteArray>
+#include <QJsonObject>
+#include <QString>
+#include <QVector>
+#include <QWidget>
+
+class QCheckBox;
+class QDoubleSpinBox;
+class QLabel;
+class QLineEdit;
+class QPlainTextEdit;
+class QPushButton;
+class QSpinBox;
+class QTcpSocket;
+class QTimer;
+
+// 设备模拟器：独立 exe，以真实 TCP 连接主程序的 QTcpServer（默认 127.0.0.1:9527），
+// 周期上报三房间温湿光遥测与心跳，处理控制命令并应答报文。
+class SimulatorWindow : public QWidget
+{
+    Q_OBJECT
+public:
+    explicit SimulatorWindow(QWidget *parent = nullptr);
+
+private slots:
+    void onConnectClicked();
+    void onDisconnectClicked();
+    void onSocketConnected();
+    void onSocketDisconnected();
+    void onSocketError();
+    void onReadyRead();
+    void onTick();
+
+private:
+    struct Room {
+        QString id;
+        QString name;
+        QCheckBox *online = nullptr;
+        QDoubleSpinBox *temperature = nullptr;
+        QDoubleSpinBox *humidity = nullptr;
+        QSpinBox *light = nullptr;
+        QLabel *fanState = nullptr;
+        QLabel *lightState = nullptr;
+        qint64 telemetrySeq = 0;
+        qint64 heartbeatSeq = 0;
+        bool fanOn = false;
+        bool lightOn = false;
+    };
+
+    void buildUi();
+    QWidget *buildRoomGroup(Room &room);
+    Room *findRoom(const QString &deviceId);
+    void setConnectedUi(bool connected);
+    void appendLog(const QString &text);
+    void applyRoomLabels(Room &room);
+    void onRoomOnlineToggled(const QString &deviceId, bool checked);
+    void handleLine(const QByteArray &line);
+    void handleControl(const QJsonObject &object);
+    bool sendJson(const QJsonObject &object);
+    void sendHello(Room &room);
+    void sendTelemetry(Room &room, double temperature, double humidity, int light);
+    void sendHeartbeat(Room &room);
+    void sendOffline(Room &room);
+
+    QTcpSocket *m_socket = nullptr;
+    QByteArray m_buffer;
+    QTimer *m_timer = nullptr;
+
+    QLineEdit *m_hostEdit = nullptr;
+    QSpinBox *m_portSpin = nullptr;
+    QPushButton *m_connectButton = nullptr;
+    QPushButton *m_disconnectButton = nullptr;
+    QLabel *m_statusLabel = nullptr;
+    QSpinBox *m_intervalSpin = nullptr;
+    QCheckBox *m_jitterCheck = nullptr;
+    QCheckBox *m_ackCheck = nullptr;
+    QCheckBox *m_pauseCheck = nullptr;
+    QPlainTextEdit *m_logView = nullptr;
+
+    QVector<Room> m_rooms;
+    int m_tickCount = 0;
+};
+
+#endif // SIMULATORWINDOW_H
