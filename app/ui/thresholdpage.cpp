@@ -63,6 +63,7 @@ ThresholdPage::ThresholdPage(ThresholdService *service, QWidget *parent)
     fields->addRow(QStringLiteral("监测项"), m_sensorCombo);
     fields->addRow(QStringLiteral("下限"), m_lowSpin);
     fields->addRow(QStringLiteral("上限"), m_highSpin);
+    fields->addRow(QStringLiteral("单位"), m_unitLabel);
     formLayout->addLayout(fields);
 
     m_currentLabel = new QLabel(formGroup);
