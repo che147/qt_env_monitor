@@ -131,8 +131,10 @@ void SimulatorWindow::buildUi()
 
     // ---------------- 模拟参数 ----------------
     auto *paramGroup = new QGroupBox(QStringLiteral("模拟参数"), this);
-    auto *paramLayout = new QHBoxLayout(paramGroup);
-    paramLayout->setContentsMargins(14, 14, 14, 12);
+    auto *paramOuter = new QVBoxLayout(paramGroup);
+    paramOuter->setContentsMargins(14, 14, 14, 12);
+    paramOuter->setSpacing(8);
+    auto *paramLayout = new QHBoxLayout;
     paramLayout->setSpacing(12);
 
     m_intervalSpin = new QSpinBox(paramGroup);
@@ -141,7 +143,7 @@ void SimulatorWindow::buildUi()
     m_intervalSpin->setValue(2000);
     m_intervalSpin->setSuffix(QStringLiteral(" ms"));
 
-    m_jitterCheck = new QCheckBox(QStringLiteral("自动波动（约 ±0.4℃ / ±1.5% / ±15lx）"), paramGroup);
+    m_jitterCheck = new QCheckBox(QStringLiteral("自动波动（±0.4℃/±1.5%/±15lx）"), paramGroup);
     m_jitterCheck->setChecked(true);
     m_ackCheck = new QCheckBox(QStringLiteral("自动应答控制命令"), paramGroup);
     m_ackCheck->setChecked(true);
@@ -152,14 +154,24 @@ void SimulatorWindow::buildUi()
     paramLayout->addWidget(m_jitterCheck);
     paramLayout->addWidget(m_ackCheck);
     paramLayout->addWidget(m_pauseCheck);
-    paramLayout->addSpacing(6);
+    paramLayout->addStretch();
+    paramOuter->addLayout(paramLayout);
+
+    auto *quickLayout = new QHBoxLayout;
+    quickLayout->setSpacing(8);
     m_overheatButton = new QPushButton(QStringLiteral("客厅超温 33℃"), paramGroup);
     m_overheatButton->setToolTip(QStringLiteral("一键把客厅温度基准调到 33℃（触发超温告警并自动开启风扇）"));
     m_restoreButton = new QPushButton(QStringLiteral("客厅恢复 26℃"), paramGroup);
     m_restoreButton->setToolTip(QStringLiteral("一键把客厅温度基准恢复到 26℃（触发自动关闭风扇）"));
-    paramLayout->addWidget(m_overheatButton);
-    paramLayout->addWidget(m_restoreButton);
-    paramLayout->addStretch();
+    quickLayout->addWidget(new QLabel(QStringLiteral("快捷演示"), paramGroup));
+    quickLayout->addWidget(m_overheatButton);
+    quickLayout->addWidget(m_restoreButton);
+    quickLayout->addSpacing(8);
+    auto *quickHint = new QLabel(QStringLiteral("一键修改客厅温度基准，观察超温告警与风扇自动联动"), paramGroup);
+    quickHint->setObjectName(QStringLiteral("hintLabel"));
+    quickLayout->addWidget(quickHint);
+    quickLayout->addStretch();
+    paramOuter->addLayout(quickLayout);
     rootLayout->addWidget(paramGroup);
 
     // ---------------- 三房间节点 ----------------
