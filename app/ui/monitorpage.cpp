@@ -1,6 +1,6 @@
 #include "monitorpage.h"
 #include "protocol.h"
-#include "thresholdservice.h"
+#include "core/thresholdservice.h"
 
 #include <QCheckBox>
 #include <QChart>

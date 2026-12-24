@@ -5,7 +5,7 @@ TARGET = simulator
 TEMPLATE = app
 CONFIG += c++17
 
-INCLUDEPATH += $$PWD/.. $$PWD
+INCLUDEPATH += $$PWD/.. $$PWD $$PWD/../common
 
 SOURCES += \
     main.cpp \

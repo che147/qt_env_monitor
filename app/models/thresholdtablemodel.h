@@ -1,7 +1,7 @@
 #ifndef THRESHOLDTABLEMODEL_H
 #define THRESHOLDTABLEMODEL_H
 
-#include "thresholdservice.h"
+#include "../core/thresholdservice.h"
 
 #include <QAbstractTableModel>
 #include <QVector>

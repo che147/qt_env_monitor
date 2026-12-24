@@ -5,7 +5,7 @@ TARGET = envmonitor
 TEMPLATE = app
 CONFIG += c++17
 
-INCLUDEPATH += $$PWD/.. $$PWD
+INCLUDEPATH += $$PWD/.. $$PWD $$PWD/../common
 win32: LIBS += -ldwmapi
 
 SOURCES += \
